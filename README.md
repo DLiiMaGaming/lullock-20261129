@@ -6,13 +6,15 @@
 
 A complete, original 2D bedtime puzzle built for
 [make.fun's "Lullock: the bedtime puzzle that dims you to sleep" bounty](https://make.fun/c/u-nimble-walrus-28-9890-lullock-the-bedtime-puzzle-3298bf95).
+Bounty page: https://make.fun/bounty/u-nimble-walrus-28-9890-lullock-the-bedtime-puzzle-3298bf95
 
 One session is one slow rotating puzzle: eight sleepy stars ride a ring
 around a drowsy moon. Turn the ring — drag it, or use the arrow keys —
 until a star glows beside its nest, then tap it to tuck it in. Every
 tucked star dims the room a little more and quiets the soft hum, until
 all eight are asleep and the session closes on a short breathing cue:
-three slow breaths, in and out, then goodnight.
+three slow breaths, in and out, then goodnight. Each night the nests
+sit a little differently, so no two nights ask for quite the same turns.
 
 There is no score, no timer, no fail state and no fast action. The whole
 point is a calm wind down for a tired adult who plays to switch off.
