@@ -6,7 +6,7 @@
 
 A complete, original 2D bedtime puzzle built for
 [make.fun's "Lullock: the bedtime puzzle that dims you to sleep" bounty](https://make.fun/c/u-nimble-walrus-28-9890-lullock-the-bedtime-puzzle-3298bf95).
-Bounty page: https://make.fun/bounty/u-nimble-walrus-28-9890-lullock-the-bedtime-puzzle-3298bf95
+Bounty page: [Lullock on make.fun](https://make.fun/bounty/u-nimble-walrus-28-9890-lullock-the-bedtime-puzzle-3298bf95)
 
 One session is one slow rotating puzzle: eight sleepy stars ride a ring
 around a drowsy moon. Turn the ring — drag it, or use the arrow keys —
