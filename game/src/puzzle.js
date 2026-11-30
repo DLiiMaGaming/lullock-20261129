@@ -24,6 +24,17 @@ function angleDifference(a, b) {
 }
 
 export function createPuzzle() {
+  // Each night the nests sit a little differently: a small per-session
+  // turn (up to 4 degrees either way) on every nest, so no two nights
+  // ask for quite the same turns, while the nests stay far enough apart
+  // that at most one star can glow at a time. Seeded from the clock, so
+  // a fresh night — a restart, or a new visit — scrambles anew.
+  let seed = (Date.now() % 2147483646) + 1;
+  const nextRandom = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  const nestJitter = () => (nextRandom() * 2 - 1) * 4;
   return {
     // Degrees the ring has turned from its start. The stars ride it.
     ringAngle: 0,
@@ -35,7 +46,7 @@ export function createPuzzle() {
       name,
       index: i,
       homeAngle: CONFIG.starAngles[i],
-      nestAngle: CONFIG.nestAngles[i],
+      nestAngle: CONFIG.nestAngles[i] + nestJitter(),
       settled: false,
       // 0 while riding the ring, eases to 1 as the star sinks into its nest.
       settleEase: 0,
@@ -57,6 +68,12 @@ export function settledCount(puzzle) {
   let n = 0;
   for (const star of puzzle.stars) if (star.settled) n++;
   return n;
+}
+
+// How dark the room should be for this many tucked stars: the dusk
+// curve in config, so the middle of the night is already deep.
+export function duskTarget(puzzle) {
+  return Math.pow(settledCount(puzzle) / puzzle.stars.length, CONFIG.duskCurvePower);
 }
 
 export function isComplete(puzzle) {
@@ -125,7 +142,7 @@ export function updatePuzzle(puzzle, dt) {
     }
   }
   // Dusk follows the tucked stars, eased so the light never jumps.
-  const target = settledCount(puzzle) / puzzle.stars.length;
+  const target = duskTarget(puzzle);
   const rate = 1 - Math.pow(1 - CONFIG.duskEasePerSecond, dt * 3);
   puzzle.dusk += (target - puzzle.dusk) * Math.min(1, rate);
   // Which star, if any, is close enough to tuck right now.

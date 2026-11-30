@@ -1,6 +1,10 @@
 // Lullock — the input: dragging the ring, tapping a ready star, and the
 // keyboard. Everything is slow and forgiving: a tap is a tap, a drag is a
 // turn, and nothing punishes a wrong move.
+//
+// The handlers always read game.puzzle fresh, never a puzzle captured at
+// attach time: restarting (R, or a tap at goodnight) replaces the puzzle,
+// and input after a restart must play the new night, not a dead one.
 
 import { CONFIG } from './config.js';
 import { PHASE, starAngle, tuckReadyStar, turnRing } from './puzzle.js';
@@ -38,7 +42,7 @@ function nearestStarAt(game, gx, gy) {
 }
 
 export function attachInput(game, canvas) {
-  const { puzzle, hum } = game;
+  const { hum } = game;
   let pointer = null;
   let moved = 0;
 
@@ -48,8 +52,8 @@ export function attachInput(game, canvas) {
     const p = pointAngleFromCentre(event.clientX, event.clientY, rect, canvas);
     pointer = { angle: p.angle, gx: p.gx, gy: p.gy, lastAngle: p.angle };
     moved = 0;
-    puzzle.dragging = true;
-    puzzle.ringVelocity = 0;
+    game.puzzle.dragging = true;
+    game.puzzle.ringVelocity = 0;
   }
 
   function movePointer(event) {
@@ -61,8 +65,8 @@ export function attachInput(game, canvas) {
     if (diff < -180) diff += 360;
     moved += Math.abs(diff);
     // A drag turns the ring; the cap in turnRing keeps it gentle.
-    turnRing(puzzle, diff * CONFIG.dragDegreesPerPixel * 4.5);
-    puzzle.ringVelocity = diff * CONFIG.dragDegreesPerPixel * 4.5 * 60 * 0.35;
+    turnRing(game.puzzle, diff * CONFIG.dragDegreesPerPixel * 4.5);
+    game.puzzle.ringVelocity = diff * CONFIG.dragDegreesPerPixel * 4.5 * 60 * 0.35;
     pointer.lastAngle = p.angle;
     pointer.gx = p.gx;
     pointer.gy = p.gy;
@@ -73,7 +77,7 @@ export function attachInput(game, canvas) {
     const wasTap = moved < 6;
     const rect = canvas.getBoundingClientRect();
     const p = pointAngleFromCentre(event.clientX, event.clientY, rect, canvas);
-    puzzle.dragging = false;
+    game.puzzle.dragging = false;
     pointer = null;
     if (!wasTap) return;
     if (game.phase === PHASE.GOODNIGHT) {
@@ -84,18 +88,18 @@ export function attachInput(game, canvas) {
     // A tap on the glowing star tucks it in; a tap anywhere else does
     // nothing at all — there is no wrong move in Lullock.
     const star = nearestStarAt(game, p.gx, p.gy);
-    if (star && puzzle.readyIndex === star.index) {
-      const tucked = tuckReadyStar(puzzle);
+    if (star && game.puzzle.readyIndex === star.index) {
+      const tucked = tuckReadyStar(game.puzzle);
       if (tucked) game.onTucked(tucked);
-    } else if (puzzle.readyIndex >= 0) {
+    } else if (game.puzzle.readyIndex >= 0) {
       // A tap near the ready star still tucks it: tired hands miss.
-      const ready = puzzle.stars[puzzle.readyIndex];
-      const a = starAngle(puzzle, ready);
+      const ready = game.puzzle.stars[game.puzzle.readyIndex];
+      const a = starAngle(game.puzzle, ready);
       const rad = ((a - 90) * Math.PI) / 180;
       const x = CONFIG.centreX + CONFIG.ringRadius * Math.cos(rad);
       const y = CONFIG.centreY + CONFIG.ringRadius * Math.sin(rad);
       if (Math.hypot(p.gx - x, p.gy - y) < 120) {
-        const tucked = tuckReadyStar(puzzle);
+        const tucked = tuckReadyStar(game.puzzle);
         if (tucked) game.onTucked(tucked);
       }
     }
@@ -106,18 +110,18 @@ export function attachInput(game, canvas) {
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', () => {
     pointer = null;
-    puzzle.dragging = false;
+    game.puzzle.dragging = false;
   });
 
   window.addEventListener('keydown', (event) => {
     if (event.repeat) return;
     startHum(hum);
     if (event.key === 'ArrowLeft') {
-      puzzle.keyDirection = -1;
-      puzzle.dragging = false;
+      game.puzzle.keyDirection = -1;
+      game.puzzle.dragging = false;
     } else if (event.key === 'ArrowRight') {
-      puzzle.keyDirection = 1;
-      puzzle.dragging = false;
+      game.puzzle.keyDirection = 1;
+      game.puzzle.dragging = false;
     } else if (event.key === ' ' || event.key === 'Enter') {
       event.preventDefault();
       if (game.phase === PHASE.GOODNIGHT) {
@@ -125,7 +129,7 @@ export function attachInput(game, canvas) {
         return;
       }
       if (game.phase === PHASE.PLAYING) {
-        const tucked = tuckReadyStar(puzzle);
+        const tucked = tuckReadyStar(game.puzzle);
         if (tucked) game.onTucked(tucked);
       }
     } else if (event.key === 'm' || event.key === 'M') {
@@ -136,7 +140,7 @@ export function attachInput(game, canvas) {
   });
 
   window.addEventListener('keyup', (event) => {
-    if (event.key === 'ArrowLeft' && puzzle.keyDirection === -1) puzzle.keyDirection = 0;
-    if (event.key === 'ArrowRight' && puzzle.keyDirection === 1) puzzle.keyDirection = 0;
+    if (event.key === 'ArrowLeft' && game.puzzle.keyDirection === -1) game.puzzle.keyDirection = 0;
+    if (event.key === 'ArrowRight' && game.puzzle.keyDirection === 1) game.puzzle.keyDirection = 0;
   });
 }

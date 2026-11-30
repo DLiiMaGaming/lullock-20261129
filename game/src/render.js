@@ -104,14 +104,16 @@ function drawDial(ctx, puzzle) {
   ctx.arc(centreX, centreY, ringRadius, 0, TAU);
   ctx.stroke();
   ctx.restore();
-  // Nests: soft hollows where each star belongs. The ready one glows.
+  // Nests: soft hollows where each star belongs. The ready one glows;
+  // one already filled fades back into the dial, so the mid-session
+  // scene stays calm and the glowing star is the only thing asking.
   for (const star of puzzle.stars) {
     const p = pointOnCircle(centreX, centreY, ringRadius, star.nestAngle);
     ctx.save();
     const ready = puzzle.readyIndex === star.index;
     ctx.strokeStyle = ready ? palette.nestReady : palette.nest;
-    ctx.globalAlpha = ready ? 0.95 : 0.5;
-    ctx.lineWidth = ready ? 3 : 2;
+    ctx.globalAlpha = ready ? 0.95 : star.settled ? 0.22 : 0.5;
+    ctx.lineWidth = ready ? 3 : star.settled ? 1.5 : 2;
     if (ready) {
       ctx.shadowColor = palette.nestReady;
       ctx.shadowBlur = 18;
@@ -145,9 +147,14 @@ function drawStars(ctx, puzzle, time) {
       ctx.shadowColor = palette.star;
       ctx.shadowBlur = 26;
     }
-    ctx.globalAlpha = star.settled ? 0.9 : 0.65 + 0.35 * glow;
+    // A tucked star sleeps: smaller, dimmer, resting in its nest.
+    ctx.globalAlpha = star.settled ? 0.55 : 0.65 + 0.35 * glow;
     ctx.fillStyle = star.settled ? palette.starSettled : palette.star;
-    drawFivePointStar(ctx, p.x, p.y, ready ? CONFIG.starRadius + 5 : CONFIG.starRadius, time * 0.05);
+    drawFivePointStar(
+      ctx, p.x, p.y,
+      (ready ? CONFIG.starRadius + 5 : CONFIG.starRadius) * (star.settled ? 0.85 : 1),
+      time * 0.05,
+    );
     ctx.fill();
     ctx.restore();
     // The ready star wears its name, placed just inside the ring so it
@@ -228,7 +235,7 @@ function drawBreathing(ctx, breath, dusk) {
   drawText(ctx, breathCueText(breath), centreX, centreY - 8, '44px Georgia, serif', palette.text, 0.98);
   drawText(ctx, breathCountText(breath), centreX, centreY + 34, 'italic 20px Georgia, serif', palette.textDim, 0.9);
   drawText(ctx, 'Lullock', width / 2, 62, '56px Georgia, serif', palette.text, 0.9);
-  drawText(ctx, 'the stars are tucked in — now breathe with the moon', width / 2, 108, 'italic 21px Georgia, serif', palette.textDim, 0.9);
+  drawText(ctx, 'the stars are tucked in — breathe with the moon, slow and soft', width / 2, 108, 'italic 21px Georgia, serif', palette.textDim, 0.9);
 }
 
 function drawGoodnight(ctx, puzzle) {
@@ -238,7 +245,7 @@ function drawGoodnight(ctx, puzzle) {
   ctx.fillRect(0, 0, width, height);
   ctx.restore();
   drawText(ctx, 'goodnight', width / 2, height / 2 - 40, '64px Georgia, serif', palette.text, 0.98);
-  drawText(ctx, 'every star is tucked in, and the room is quiet now', width / 2, height / 2 + 24, 'italic 22px Georgia, serif', palette.textDim, 0.95);
+  drawText(ctx, 'sleep well — every star is tucked in, and the room is quiet now', width / 2, height / 2 + 24, 'italic 22px Georgia, serif', palette.textDim, 0.95);
   drawText(ctx, 'press R or tap to begin another quiet night', width / 2, height / 2 + 76, '19px Georgia, serif', palette.hint, 0.9);
 }
 

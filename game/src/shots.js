@@ -6,7 +6,7 @@
 // breath: every star tucked in, the closing breathing cue mid-inhale.
 
 import { CONFIG } from './config.js';
-import { PHASE, settledCount } from './puzzle.js';
+import { PHASE, settledCount, duskTarget, wrapDegrees } from './puzzle.js';
 
 function settleStar(puzzle, index) {
   const star = puzzle.stars[index];
@@ -29,15 +29,23 @@ export function applyShot(game) {
   if (!shot) return false;
   const { puzzle, breath } = game;
   if (shot === 'start') {
-    puzzle.ringAngle = 4;
+    // Moth (index 0) glows, three degrees from its nest — the bright
+    // opening, one star already asking to be tucked in. The turn is
+    // read off the live nest angle, so the nightly scramble never
+    // breaks the shot.
+    puzzle.ringAngle = wrapDegrees(
+      puzzle.stars[0].nestAngle - puzzle.stars[0].homeAngle - 3,
+    );
     puzzle.dusk = 0;
     return true;
   }
   if (shot === 'mid') {
     // Five stars tucked in; the sixth (Wren, index 2) glows at its nest.
     for (const i of [0, 1, 4, 5, 7]) settleStar(puzzle, i);
-    puzzle.ringAngle = 110;
-    puzzle.dusk = settledCount(puzzle) / puzzle.stars.length;
+    puzzle.ringAngle = wrapDegrees(
+      puzzle.stars[2].nestAngle - puzzle.stars[2].homeAngle,
+    );
+    puzzle.dusk = duskTarget(puzzle);
     puzzle.phase = PHASE.PLAYING;
     return true;
   }

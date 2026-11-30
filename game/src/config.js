@@ -30,6 +30,10 @@ export const CONFIG = {
 
   // The scene dims one eighth per tucked star, eased, never jumping.
   duskEasePerSecond: 0.55,
+  // The dimming curve: dusk follows (settled/8) raised to this power, so
+  // the room deepens faster mid-session and the opening-to-close contrast
+  // reads clearly. 1 would be linear; lower is a deeper mid-session.
+  duskCurvePower: 0.72,
   // The hum quiets with the light: gain falls to this fraction by full dusk.
   humQuietFloor: 0.22,
 
@@ -40,7 +44,8 @@ export const CONFIG = {
   breathCircleMin: 70,
   breathCircleMax: 210,
   // A short hush between the last tucked star and the first breath.
-  hushSeconds: 1.4,
+  // Long enough to feel the quiet arrive, short enough to stay a hush.
+  hushSeconds: 2.6,
 
   // Palette: low-contrast dusk, readable as it darkens.
   palette: {
